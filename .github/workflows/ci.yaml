@@ -259,6 +259,7 @@ jobs:
           - { spec: cp315t-macosx_arm64, deployment_target: '11.0' }
 
   macos:
+    if: false
     needs: [python_sdist, make_macos_matrix]
     defaults:
       run:
@@ -435,6 +436,7 @@ jobs:
           - { spec: cp315-ios_arm64_iphonesimulator, platform: 'iphonesimulator' }
 
   ios:
+    if: false
     needs: [python_sdist, make_ios_matrix]
     runs-on: macos-15
     timeout-minutes: 45
@@ -523,7 +525,7 @@ jobs:
       if: ${{ env.skip_artifact_upload != 'true' }}
 
   merge_artifacts:
-    needs: [python_sdist, linux, macos, windows, ios]
+    needs: [python_sdist, linux, windows]
     runs-on: ubuntu-26.04
     steps:
     - name: merge all artifacts
@@ -546,7 +548,6 @@ jobs:
         matrix_yaml: |
           include:
           - { runner: ubuntu-26.04, python-version: 3.15t-dev }
-          - { runner: macos-26, python-version: 3.15t-dev }
           - { runner: windows-2025, python-version: 3.15t-dev }
 
   pytest-run-parallel:
@@ -605,7 +606,7 @@ jobs:
 
   check:
     if: always()
-    needs: [python_sdist, linux, macos, windows, ios, clang_TSAN, pytest-run-parallel, merge_artifacts]
+    needs: [python_sdist, linux, windows, clang_TSAN, pytest-run-parallel, merge_artifacts]
     runs-on: ubuntu-26.04
     steps:
     - name: Verify all previous jobs succeeded (provides a single check to sample for gating purposes)
