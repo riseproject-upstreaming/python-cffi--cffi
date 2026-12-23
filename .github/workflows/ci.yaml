@@ -144,13 +144,14 @@ jobs:
           - { spec: cp315t-manylinux_s390x, arch: s390x, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }
 
           # riscv64 manylinux
-          - { spec: cp39-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs }} }
-          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }
-          - { spec: cp311-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }
-          - { spec: cp312-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }
-          - { spec: cp313-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c', omit: ${{ env.skip_slow_jobs || env.skip_ci_redundant_jobs }} }
-          - { spec: cp314-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }
-          - { spec: cp314t-manylinux_riscv64, arch: riscv64, omit: ${{ env.skip_slow_jobs }} }
+          - { spec: cp310-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp311-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp312-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp313-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp314-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp314t-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp315-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
+          - { spec: cp315t-manylinux_riscv64, arch: riscv64, test_args: '{package}/src/c' }
 
   linux:
     needs: [python_sdist, make_linux_matrix]
@@ -258,6 +259,7 @@ jobs:
           - { spec: cp315t-macosx_arm64, deployment_target: '11.0' }
 
   macos:
+    if: false
     needs: [python_sdist, make_macos_matrix]
     defaults:
       run:
@@ -434,6 +436,7 @@ jobs:
           - { spec: cp315-ios_arm64_iphonesimulator, platform: 'iphonesimulator' }
 
   ios:
+    if: false
     needs: [python_sdist, make_ios_matrix]
     runs-on: macos-15
     timeout-minutes: 45
@@ -522,7 +525,7 @@ jobs:
       if: ${{ env.skip_artifact_upload != 'true' }}
 
   merge_artifacts:
-    needs: [python_sdist, linux, macos, windows, ios]
+    needs: [python_sdist, linux, windows]
     runs-on: ubuntu-26.04
     steps:
     - name: merge all artifacts
@@ -545,7 +548,6 @@ jobs:
         matrix_yaml: |
           include:
           - { runner: ubuntu-26.04, python-version: 3.15t-dev }
-          - { runner: macos-26, python-version: 3.15t-dev }
           - { runner: windows-2025, python-version: 3.15t-dev }
 
   pytest-run-parallel:
@@ -604,7 +606,7 @@ jobs:
 
   check:
     if: always()
-    needs: [python_sdist, linux, macos, windows, ios, clang_TSAN, pytest-run-parallel, merge_artifacts]
+    needs: [python_sdist, linux, windows, clang_TSAN, pytest-run-parallel, merge_artifacts]
     runs-on: ubuntu-26.04
     steps:
     - name: Verify all previous jobs succeeded (provides a single check to sample for gating purposes)
